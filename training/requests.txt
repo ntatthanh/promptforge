@@ -1,0 +1,5 @@
+Tôi bán đồ gốm online, cần AI trả lời khách hỏi giá, ship, đổi trả. Không được bịa giá.
+Cần AI đọc hợp đồng thuê nhà và chỉ ra điều khoản bất lợi cho người thuê.
+Tạo skill review code Python, ưu tiên lỗi bảo mật.
+Giúp tôi soạn giáo án tiếng Anh lớp 6.
+AI tóm tắt biên bản họp, lấy ra việc cần làm, người phụ trách, hạn.

@@ -1,0 +1,19 @@
+name = "promptforge"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+routes = [{ pattern = "promptforge.digera.net", custom_domain = true }]
+
+[vars]
+OLLAMA_URL = "https://ollama.digera.net"
+MODEL = "qwen2.5:7b-instruct"   # đổi thành "promptforge" sau khi fine-tune
+PER_IP = "3"
+GLOBAL_LIMIT = "200"
+
+[assets]
+directory = "public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "promptforge"
+database_id = "DIEN_ID_SAU_KHI_TAO"

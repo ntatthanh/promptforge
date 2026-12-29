@@ -1,0 +1,9 @@
+training/data/
+training/out/
+training/export*/
+training/checkpoints/
+*.gguf
+__pycache__/
+.wrangler/
+.dev.vars
+node_modules/
