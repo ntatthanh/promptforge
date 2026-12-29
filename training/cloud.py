@@ -54,9 +54,10 @@ def draft():
         for i, request in enumerate(todo, 1):
             messages = [{"role": "system", "content": system("vi") + " JSON schema: " + schema_text()},
                         {"role": "user", "content": request}]
-            ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt").to(model.device)
-            out = model.generate(input_ids=ids, max_new_tokens=1500, do_sample=True, temperature=0.2)
-            spec = parse(tok.decode(out[0][ids.shape[1]:], skip_special_tokens=True))
+            inputs = tok.apply_chat_template(messages, add_generation_prompt=True, return_dict=True,
+                                             return_tensors="pt").to(model.device)
+            out = model.generate(**inputs, max_new_tokens=1500, do_sample=True, temperature=0.2)
+            spec = parse(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
             if spec is None or problems(spec):
                 print(f"{i}/{len(todo)} invalid, skipped: {request[:50]}")
                 continue
