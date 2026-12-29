@@ -54,6 +54,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:0 0 3px;white-space:
 .head[aria-expanded="true"]>svg{transform:rotate(180deg)}
 #specNote{margin:6px 0 10px}
 #spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){#spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #spec>div{min-width:0}#spec textarea,#spec input{font-size:13px;padding:6px 9px}
 #specCard:not(.open) #spec textarea{height:32px;line-height:30px;padding-block:0;resize:none;overflow:hidden;white-space:nowrap}
 #specCard:not(.open) .more{display:none}
