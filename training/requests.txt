@@ -3,3 +3,22 @@ Cần AI đọc hợp đồng thuê nhà và chỉ ra điều khoản bất lợ
 Tạo skill review code Python, ưu tiên lỗi bảo mật.
 Giúp tôi soạn giáo án tiếng Anh lớp 6.
 AI tóm tắt biên bản họp, lấy ra việc cần làm, người phụ trách, hạn.
+Viết mô tả sản phẩm cho shop quần áo trên sàn thương mại điện tử.
+Trợ lý phân loại email khách hàng theo mức độ khẩn cấp.
+AI dịch tài liệu kỹ thuật tiếng Anh sang tiếng Việt, giữ nguyên thuật ngữ.
+Cần prompt để AI phỏng vấn thử vị trí kế toán và nhận xét câu trả lời.
+Skill viết câu lệnh SQL từ câu hỏi tiếng Việt, chỉ được đọc dữ liệu.
+AI lên thực đơn cả tuần cho gia đình 4 người theo ngân sách.
+Kiểm tra CV và gợi ý sửa cho sinh viên mới ra trường.
+AI trả lời câu hỏi nội quy công ty dựa trên tài liệu được cung cấp.
+Làm gì đó giúp tôi bán hàng tốt hơn.
+Cần bot trả lời thật chi tiết nhưng phải thật ngắn.
+Skill tự động gửi email nhắc công nợ cho khách quá hạn.
+AI chấm bài văn lớp 9 theo thang điểm của giáo viên.
+Phân tích phản hồi khách hàng và gom thành nhóm vấn đề.
+Viết kịch bản video ngắn giới thiệu quán cà phê.
+Trợ lý giải thích kết quả xét nghiệm máu cho người không chuyên.
+Skill kiểm tra file cấu hình nginx trước khi triển khai.
+AI lập kế hoạch ôn thi đại học môn Toán trong 3 tháng.
+Tạo prompt trích xuất thông tin hóa đơn thành JSON.
+Trợ lý trả lời tin nhắn đặt phòng homestay.

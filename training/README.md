@@ -1,17 +1,33 @@
 # Huấn luyện mô hình PromptForge
 
-Mô hình chỉ học một việc: mô tả thô → spec JSON. Phần render XML/Markdown/SKILL.md là code,
-nên định dạng luôn đúng mà không cần mô hình học thuộc.
+Mô hình chỉ học một việc: mô tả thô → spec JSON. Phần render XML/Markdown/SKILL.md là code.
 
-1. Viết nhu cầu thật vào `requests.txt` (mỗi dòng một nhu cầu).
-2. `python3 draft.py` — mô hình gốc trong Ollama viết nháp vào `data/drafts.jsonl`.
-3. Người duyệt: sửa `spec` cho đúng, đổi `"reviewed": true`. Đây là bước quyết định chất lượng.
-4. `python3 prepare.py` — kiểm tra và tách `data/train.jsonl`, `data/val.jsonl`.
-5. Trên Colab (GPU T4) hoặc máy có GPU NVIDIA: `pip install unsloth`, rồi `python3 train.py`.
-   Cần cả thư mục `training/data` và `shared/compiler.json`.
-6. Chép `out/` về máy Ubuntu: `ollama create promptforge -f out/Modelfile`
-7. `python3 eval.py qwen2.5:7b-instruct promptforge` để so bản gốc và bản fine-tune.
-8. Chỉ khi bản mới hơn: đổi `MODEL = "promptforge"` trong `wrangler.toml`, rồi deploy.
+## Chạy trên Kaggle (khuyên dùng) hoặc Colab
 
-Mốc dữ liệu: thử đường ống với 50 mẫu, train thật từ 500 mẫu đã duyệt.
+1. Hugging Face → Settings → Access Tokens: tạo token quyền **Write**.
+2. Kaggle → Create → New Notebook → File → Import Notebook, chọn
+   `training/promptforge_train.ipynb` (tải từ repo này).
+3. Settings → Accelerator: **GPU T4 x2**; bật **Internet** (Kaggle yêu cầu xác minh số điện thoại).
+4. Add-ons → Secrets: thêm `HF_TOKEN`, bật cho notebook.
+5. Chạy lần đầu với `MODE = "smoke"`. Xong là đường ống thông.
+
+Colab: https://colab.research.google.com/github/ntatthanh/promptforge/blob/main/training/promptforge_train.ipynb
+(Runtime → T4 GPU; thêm `HF_TOKEN` ở biểu tượng chìa khóa).
+
+## Vòng làm việc thật
+1. Sửa `requests.txt` trong dataset `<bạn>/promptforge-data` (nhu cầu thật, mỗi dòng một cái).
+2. `MODE = "draft"`: model gốc viết nháp vào `drafts.jsonl`.
+3. Duyệt trên web Hugging Face: sửa `spec`, đổi `"reviewed": true`.
+4. `MODE = "train"`: GGUF và Modelfile được đẩy lên `<bạn>/promptforge-gguf` (riêng tư).
+
+Mốc dữ liệu: cần ít nhất 10 dòng để chạy; train thật từ 500 dòng đã duyệt.
 Không đưa mô tả của người dùng website vào dữ liệu nếu họ chưa đồng ý.
+
+## Lấy model về máy Ubuntu
+    pip install -U huggingface_hub      # trong venv
+    hf auth login                       # token quyền Read
+    hf download <bạn>/promptforge-gguf --local-dir pf
+    cd pf && ollama create promptforge -f Modelfile
+
+So sánh bằng `python3 eval.py qwen2.5:7b-instruct promptforge` (cần `data/val.jsonl`).
+Chỉ khi bản mới hơn: đổi `MODEL = "promptforge"` trong `wrangler.toml` rồi `npx wrangler deploy`.

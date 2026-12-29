@@ -4,7 +4,6 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "promptforge.digera.net", custom_domain = true }]
 
 [vars]
-OLLAMA_URL = "https://ollama.digera.net"
 MODEL = "qwen2.5:7b-instruct"   # đổi thành "promptforge" sau khi fine-tune
 PER_IP = "3"
 GLOBAL_LIMIT = "200"
@@ -16,4 +15,9 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "promptforge"
-database_id = "DIEN_ID_SAU_KHI_TAO"
+database_id = "051108f5-9f54-43bd-bd8d-693ce4ef2c0a"
+
+# Ollama on your server, reached through the "promptforge-ollama" tunnel
+[[vpc_services]]
+binding = "OLLAMA"
+service_id = "01a2c0ec-ba43-7d51-be1c-31dc0bcaa1d3"

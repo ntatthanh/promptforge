@@ -25,13 +25,10 @@ async function hashIp(ip, day, salt) {
 
 // Ask Ollama. Streaming keeps bytes flowing through the tunnel while the model writes.
 async function askModel(env, text, lang) {
-  const res = await fetch(`${env.OLLAMA_URL}/api/chat`, {
+  // env.OLLAMA is a Workers VPC service: a private path through the tunnel, no public hostname.
+  const res = await env.OLLAMA.fetch("http://localhost:11434/api/chat", {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "CF-Access-Client-Id": env.CF_ACCESS_CLIENT_ID,
-      "CF-Access-Client-Secret": env.CF_ACCESS_CLIENT_SECRET,
-    },
+    headers: { "content-type": "application/json" },
     body: JSON.stringify({
       model: env.MODEL,
       stream: true,
@@ -59,7 +56,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/api/spec") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
-    if (!env.OLLAMA_URL || !env.MODEL || !env.IP_SALT || !env.CF_ACCESS_CLIENT_ID || !env.CF_ACCESS_CLIENT_SECRET) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
+    if (!env.OLLAMA || !env.MODEL || !env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "Dữ liệu gửi lên không hợp lệ." }, 400); }
