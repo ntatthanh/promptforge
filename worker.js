@@ -54,7 +54,7 @@ export default {
     const text = typeof body?.text === "string" ? body.text.trim() : "";
     if (text.length < 15 || text.length > MAX_CHARS) return json({ error: `Mô tả cần từ 15 đến ${MAX_CHARS} ký tự.` }, 400);
 
-    const PER_IP = Number(env.PER_IP ?? 3); // keep in sync with LIMIT in src/page.html
+    const PER_IP = Number(env.PER_IP ?? 5); // keep in sync with LIMIT in src/page.html
     const GLOBAL = Number(env.GLOBAL_LIMIT ?? 200);
 
     const day = new Date().toISOString().slice(0, 10);
