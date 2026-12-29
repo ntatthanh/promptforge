@@ -5,10 +5,10 @@ Mô hình chỉ học một việc: mô tả thô → spec JSON. Phần render X
 ## Chạy trên Kaggle (khuyên dùng) hoặc Colab
 
 1. Hugging Face → Settings → Access Tokens: tạo token quyền **Write**.
-2. Kaggle → Create → New Notebook → File → Import Notebook, chọn
-   `training/promptforge_train.ipynb` (tải từ repo này).
-3. Settings → Accelerator: **GPU T4 x2**; bật **Internet** (Kaggle yêu cầu xác minh số điện thoại).
-4. Add-ons → Secrets: thêm `HF_TOKEN`, bật cho notebook.
+2. Mở https://www.kaggle.com/code/ntatthanh/digera-ai-assistant → Edit
+   (nội dung được đồng bộ từ GitHub, xem `README.md` ở thư mục gốc).
+3. Accelerator: **GPU T4 x2**; bật **Internet** (Kaggle yêu cầu xác minh số điện thoại).
+4. Add-ons → Secrets: thêm `HF_TOKEN`, tích chọn cho notebook này. Sau mỗi lần đồng bộ, kiểm tra lại ô tích.
 5. Chạy lần đầu với `MODE = "smoke"`. Xong là đường ống thông.
 
 Colab: https://colab.research.google.com/github/ntatthanh/promptforge/blob/main/training/promptforge_train.ipynb
@@ -23,11 +23,6 @@ Colab: https://colab.research.google.com/github/ntatthanh/promptforge/blob/main/
 Mốc dữ liệu: cần ít nhất 10 dòng để chạy; train thật từ 500 dòng đã duyệt.
 Không đưa mô tả của người dùng website vào dữ liệu nếu họ chưa đồng ý.
 
-## Lấy model về máy Ubuntu
-    pip install -U huggingface_hub      # trong venv
-    hf auth login                       # token quyền Read
-    hf download <bạn>/promptforge-gguf --local-dir pf
-    cd pf && ollama create promptforge -f Modelfile
-
-So sánh bằng `python3 eval.py qwen2.5:7b-instruct promptforge` (cần `data/val.jsonl`).
-Chỉ khi bản mới hơn: đổi `MODEL = "promptforge"` trong `wrangler.toml` rồi `npx wrangler deploy`.
+## Lưu ý về model đã train
+GGUF được lưu trên Hugging Face nhưng **website chưa dùng được**: cần một máy có Ollama/GPU
+để chạy nó. Website hiện dùng Gemma 4 gốc trên Cloudflare Workers AI.

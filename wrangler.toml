@@ -4,7 +4,7 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "promptforge.digera.net", custom_domain = true }]
 
 [vars]
-MODEL = "qwen2.5:7b-instruct"   # đổi thành "promptforge" sau khi fine-tune
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
 PER_IP = "3"
 GLOBAL_LIMIT = "200"
 
@@ -17,7 +17,6 @@ binding = "DB"
 database_name = "promptforge"
 database_id = "051108f5-9f54-43bd-bd8d-693ce4ef2c0a"
 
-# Ollama on your server, reached through the "promptforge-ollama" tunnel
-[[vpc_services]]
-binding = "OLLAMA"
-service_id = "01a2c0ec-ba43-7d51-be1c-31dc0bcaa1d3"
+# Workers AI: 10,000 neurons/day free, about 18 per request with the model above
+[ai]
+binding = "AI"

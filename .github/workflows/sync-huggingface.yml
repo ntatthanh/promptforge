@@ -1,0 +1,21 @@
+name: Sync to Hugging Face
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sync-huggingface
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror the code to a private Hugging Face repo
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::warning::Secret HF_TOKEN chưa có, bỏ qua"; exit 0; fi
+          pip install -q "huggingface_hub>=1,<3"
+          hf upload ntatthanh/promptforge-code . . --private \
+            --exclude ".git/*" --delete "*" --commit-message "Sync ${GITHUB_SHA::7}"

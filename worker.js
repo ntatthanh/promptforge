@@ -1,5 +1,5 @@
 // PromptForge API: POST /api/spec  {text, lang} -> {spec, remaining}
-// The model runs in Ollama on your own server, reached through a Cloudflare Tunnel.
+// The model runs on Cloudflare Workers AI, so no server or GPU of your own is needed.
 import compiler from "./shared/compiler.json" with { type: "json" };
 
 const MAX_CHARS = 4000;
@@ -23,32 +23,23 @@ async function hashIp(ip, day, salt) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Ask Ollama. Streaming keeps bytes flowing through the tunnel while the model writes.
+// Ask the model for a spec that follows the schema in shared/compiler.json.
 async function askModel(env, text, lang) {
-  // env.OLLAMA is a Workers VPC service: a private path through the tunnel, no public hostname.
-  const res = await env.OLLAMA.fetch("http://localhost:11434/api/chat", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      model: env.MODEL,
-      stream: true,
-      format: compiler.schema,
-      keep_alive: -1,
-      ...(env.OLLAMA_THINK === "false" ? { think: false } : {}),
-      options: { temperature: 0.2, num_ctx: 8192, num_predict: 1500 },
-      messages: [
-        { role: "system", content: compiler.system.replace("{LANG}", compiler.languages[lang] ?? "Vietnamese") },
-        { role: "user", content: text },
-      ],
-    }),
+  const out = await env.AI.run(env.MODEL, {
+    messages: [
+      { role: "system", content: compiler.system.replace("{LANG}", compiler.languages[lang] ?? "Vietnamese") },
+      { role: "user", content: text },
+    ],
+    response_format: { type: "json_schema", json_schema: compiler.schema },
+    chat_template_kwargs: { enable_thinking: false },
+    temperature: 0.2,
+    max_tokens: 2500,
   });
-  if (!res.ok) throw Object.assign(new Error(`ollama ${res.status}`), { status: res.status });
-  const out = (await res.text())
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => JSON.parse(line).message?.content ?? "")
-    .join("");
-  return JSON.parse(out);
+  // Chat models answer in choices[], older ones (and LoRA variants) in response.
+  const content = out?.choices?.[0]?.message?.content ?? out?.response;
+  const spec = typeof content === "string" ? JSON.parse(content) : content;
+  if (!spec || compiler.schema.required.some((k) => !(k in spec))) throw new Error("incomplete spec");
+  return spec;
 }
 
 export default {
@@ -56,7 +47,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname !== "/api/spec") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
-    if (!env.OLLAMA || !env.MODEL || !env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
+    if (!env.AI || !env.MODEL || !env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "Dữ liệu gửi lên không hợp lệ." }, 400); }
@@ -82,9 +73,8 @@ export default {
       console.error(err.message);
       await giveBack(env.DB, user, day);
       await giveBack(env.DB, "global", day);
-      const busy = err.status === 503;
-      const error = busy ? "Máy chủ đang bận, thử lại sau vài phút. Lượt của bạn không bị trừ." : "Không tạo được lúc này, lượt của bạn không bị trừ.";
-      return json({ error, remaining: PER_IP - mine + 1 }, busy ? 503 : 502);
+      const error = "Không tạo được lúc này, lượt của bạn không bị trừ.";
+      return json({ error, remaining: PER_IP - mine + 1 }, 502);
     }
   },
 };

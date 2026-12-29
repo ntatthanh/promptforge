@@ -1,0 +1,26 @@
+name: Sync notebook to Kaggle
+on:
+  push:
+    branches: [main]
+    paths: ["training/promptforge_train.ipynb", "kaggle/**", ".github/workflows/sync-kaggle.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sync-kaggle
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save the notebook as a new Kaggle version (does not run it)
+        run: |
+          if [ -z "$KAGGLE_API_TOKEN" ]; then echo "::warning::Secret KAGGLE_API_TOKEN chưa có, bỏ qua"; exit 0; fi
+          pip install -q "kaggle==2.2.6"
+          mkdir -p "$RUNNER_TEMP/kernel"
+          cp kaggle/kernel-metadata.json training/promptforge_train.ipynb "$RUNNER_TEMP/kernel/"
+          out=$(kaggle kernels push -p "$RUNNER_TEMP/kernel" --no-run 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          # the CLI can report a rejected push with exit code 0
+          if echo "$out" | grep -qi "push error"; then exit 1; fi

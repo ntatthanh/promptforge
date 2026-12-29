@@ -74,8 +74,8 @@ ul.lint{margin:0;padding-left:18px;font-size:13.5px}ul.lint li{color:var(--warn)
   <section><h2>Kiểm tra nhanh</h2><ul class="lint" id="lint"></ul></section>
 </div>
 </main>
-<p class="small" id="webNote" hidden>Mô hình chạy trên máy chủ riêng, không gửi mô tả tới nhà cung cấp AI bên ngoài. Kết nối đi qua Cloudflare.</p>
-<p class="small" id="demoNote" hidden>Bản demo: phần phân tích chạy bằng Claude trên tài khoản của bạn, giới hạn lượt chỉ được mô phỏng trong trình duyệt. Bản triển khai thật dùng máy chủ riêng.</p>
+<p class="small" id="webNote" hidden>Mô tả được xử lý bằng mô hình mã mở Gemma 4 trên Cloudflare Workers AI. Website không lưu nội dung bạn nhập.</p>
+<p class="small" id="demoNote" hidden>Bản demo: phần phân tích chạy bằng Claude trên tài khoản của bạn, giới hạn lượt chỉ được mô phỏng trong trình duyệt. Bản triển khai thật dùng mô hình mã mở trên Cloudflare Workers AI.</p>
 </div>
 <script>
 const LIMIT = 3, $ = id => document.getElementById(id);
@@ -194,7 +194,7 @@ async function compile(text){
 $("go").onclick=async()=>{
   const text=$("raw").value.trim();
   if(text.length<15){$("status").textContent="Hãy mô tả kỹ hơn, ít nhất 15 ký tự.";return}
-  $("go").disabled=true; $("status").textContent=isWeb?"Đang phân tích trên máy chủ riêng, có thể mất vài phút…":"Đang phân tích, thường mất dưới một phút…";
+  $("go").disabled=true; $("status").textContent=isWeb?"Đang phân tích, thường mất dưới một phút…":"Đang phân tích, thường mất dưới một phút…";
   if(!isWeb) spend(1);
   try{
     const s=await compile(text);
