@@ -44,7 +44,8 @@ button svg{width:15px;height:15px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);padding:9px 18px;box-shadow:0 6px 14px -8px var(--accent)}
 button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 button:disabled{opacity:.5;cursor:default}
-#theme{border-radius:10px}
+#theme{border-radius:10px;width:36px;height:36px;padding:0;justify-content:center}
+#theme svg{width:18px;height:18px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .between{justify-content:space-between}
@@ -119,7 +120,7 @@ footer a{color:inherit}.by a{color:var(--accent);font-weight:500}
     </div>
     <div id="turnstile" style="margin-top:8px"></div>
     <p id="status" class="small" role="status"></p>
-    <p class="small" style="margin:10px 0 0">🔒 Bảo mật: website không lưu nội dung bạn nhập. Đừng nhập mật khẩu hay dữ liệu khách hàng. Cloudflare Turnstile chặn bot.</p>
+    <p class="small" style="margin:10px 0 0">🔒 Website không lưu nội dung bạn nhập. Ngăn chặn bot tự động bằng Cloudflare Turnstile</p>
   </section>
   <section id="specCard">
     <button type="button" class="head" id="specToggle" aria-expanded="false" aria-controls="spec"><span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Spec (sửa được, không tốn lượt)</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -330,7 +331,7 @@ const SUN='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curre
 const MOON='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
 const root=document.documentElement, sysDark=matchMedia("(prefers-color-scheme:dark)");
 const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":sysDark.matches;
-const paintTheme=()=>{$("theme").innerHTML=isDark()?SUN+"tối/sáng":MOON+"tối/sáng";$("theme").setAttribute("aria-label",isDark()?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối")};
+const paintTheme=()=>{const t=isDark()?"Chuyển sang giao diện sáng":"Chuyển sang giao diện tối";$("theme").innerHTML=isDark()?SUN:MOON;$("theme").setAttribute("aria-label",t);$("theme").title=t};
 try{const t=localStorage.getItem("pf_theme");if(t==="light"||t==="dark")root.dataset.theme=t}catch{}
 $("theme").onclick=()=>{root.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem("pf_theme",root.dataset.theme)}catch{}paintTheme()};
 sysDark.addEventListener("change",paintTheme); paintTheme();
