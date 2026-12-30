@@ -8,6 +8,7 @@ Mã trong ngoặc là commit Git. Ngày theo giờ Việt Nam.
 - Model đích thứ năm: Gemini.
 - Banner chỉ còn câu "Giúp bạn viết prompt đúng ngay từ lần đầu"; cột phải rộng hơn để năm
   model đích nằm trên một hàng, cả trên điện thoại.
+- Trên màn hình rộng, khung kết quả cao bằng cột trái khi khung Spec đang thu gọn.
 - Cloudflare Turnstile cho `/api/spec`: kiểm tra token, action và tên miền trước khi trừ lượt.
 - README chi tiết và CHANGELOG này.
 - Chọn model phân tích: Gemma 4, Qwen3.8 27B, GLM-4.7-Flash, gpt-oss-20b, SEA-LION (`fe11bb0`).

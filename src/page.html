@@ -32,6 +32,8 @@ header p{margin:0}header p.sub{font-size:15px}header p.hint{font-size:12.5px;col
 @media(max-width:820px){.banner{grid-template-columns:minmax(0,1fr);padding:18px}.art{max-width:300px;justify-self:center}.steps li+li::before{content:none}}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
 @media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+/* two columns: the output card is as tall as the collapsed left column; long prompts scroll inside it */
+@media(min-width:961px){#outCol{align-self:stretch;grid-template-rows:minmax(0,1fr)}#outCol section,#outCol .outbox{display:flex;flex-direction:column}#outCol .outbox{flex:1}#outCol pre{flex:1 0 0;height:0;min-height:320px}}
 .col{display:grid;gap:14px;min-width:0}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;box-shadow:0 6px 18px -14px rgba(20,40,60,.35)}
 h2{font-size:15px;margin:0 0 10px}
@@ -126,7 +128,7 @@ footer a{color:inherit}.by a{color:var(--accent);font-weight:500}
     <div class="check"><b>Kiểm tra nhanh:</b><ul class="lint" id="lint"></ul></div>
   </section>
 </div>
-<div class="col">
+<div class="col" id="outCol">
   <section>
     <div class="row" role="group" aria-label="Model đích" id="models"></div>
     <div class="row" role="group" aria-label="Loại đầu ra" id="kinds"></div>
@@ -229,7 +231,13 @@ function buildSpec(){
     box.append(l,e); return box;
   }));
 }
-function openSpec(open){$("specCard").classList.toggle("open",open);$("specToggle").setAttribute("aria-expanded",open)}
+function openSpec(open){
+  // opening the spec must not stretch the output card: hold the height it has now
+  const c=$("outCol"),was=$("specCard").classList.contains("open");
+  if(open&&!was&&matchMedia("(min-width:961px)").matches){c.style.height=c.offsetHeight+"px";c.style.alignSelf="start"}
+  else if(!open)c.style.height=c.style.alignSelf="";
+  $("specCard").classList.toggle("open",open);$("specToggle").setAttribute("aria-expanded",open)}
+addEventListener("resize",()=>{const c=$("outCol");c.style.height=c.style.alignSelf=""});
 $("specToggle").onclick=()=>openSpec(!$("specCard").classList.contains("open"));
 for(const [id,map,set] of [["models",MODELS,v=>model=v],["kinds",KINDS,v=>kind=v]])
   for(const [v,name] of Object.entries(map)){const b=Object.assign(document.createElement("button"),{textContent:name,type:"button"});b.dataset.v=v;if(id==="models")b.insertAdjacentHTML("afterbegin",ICONS[v]);b.onclick=()=>{set(v);render()};$(id).append(b)}
