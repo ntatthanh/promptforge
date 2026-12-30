@@ -1,0 +1,7 @@
+[
+  {"key":"gemma","label":"Gemma 4 26B","id":"@cf/google/gemma-4-26b-a4b-it","neurons":20,"strength":"Cân bằng nhất: spec chi tiết, đầy đủ; ngữ cảnh 256K token","time":"10–20 giây"},
+  {"key":"qwen","label":"Qwen3.8 27B","id":"@cf/qwen/qwen3.8-27b","neurons":200,"dailyCap":20,"strength":"Mạnh về tác vụ agent và đa dụng; ngữ cảnh 256K token","time":"khoảng 15 giây"},
+  {"key":"glm","label":"GLM-4.7-Flash","id":"@cf/zai-org/glm-4.7-flash","neurons":25,"strength":"Nhanh, đa ngôn ngữ (hơn 100 ngôn ngữ), bám chỉ dẫn tốt","time":"khoảng 5 giây"},
+  {"key":"gptoss","label":"gpt-oss-20b","id":"@cf/openai/gpt-oss-20b","neurons":35,"strength":"Mô hình mở của OpenAI, độ trễ thấp, mạnh về suy luận","time":"khoảng 5 giây"},
+  {"key":"sealion","label":"SEA-LION v4 27B","id":"@cf/aisingapore/gemma-sea-lion-v4-27b-it","neurons":35,"strength":"Chuyên tiếng Việt và ngôn ngữ Đông Nam Á, trả lời gọn","time":"khoảng 5 giây"}
+]

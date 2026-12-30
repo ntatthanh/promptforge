@@ -6,7 +6,8 @@ Không cần máy chủ hay GPU riêng.
 | Phần | Chạy ở đâu |
 | --- | --- |
 | Website + API (`src/`, `public/`, `worker.js`) | Cloudflare Workers + D1, tự deploy khi push `main` |
-| Model trả lời website | Cloudflare Workers AI, Gemma 4 (`MODEL` trong `wrangler.toml`), 10.000 neuron/ngày miễn phí |
+| Model phân tích | Cloudflare Workers AI, người dùng chọn; danh sách ở `shared/models.json` |
+| Giới hạn | 5 lượt/người/ngày (IPv6 tính theo /64), ngân sách chung 8.000 neuron, Qwen tối đa 20 lượt/ngày |
 | Huấn luyện (`training/`) | Colab |
 | Bản sao mã nguồn | Hugging Face `ntatthanh/promptforge-code` (riêng tư) |
 

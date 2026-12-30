@@ -4,9 +4,8 @@ compatibility_date = "2026-12-01"
 routes = [{ pattern = "promptforge.digera.net", custom_domain = true }]
 
 [vars]
-MODEL = "@cf/google/gemma-4-26b-a4b-it"
 PER_IP = "5"
-GLOBAL_LIMIT = "200"
+NEURON_BUDGET = "8000"
 
 [assets]
 directory = "public"
@@ -17,6 +16,6 @@ binding = "DB"
 database_name = "promptforge"
 database_id = "051108f5-9f54-43bd-bd8d-693ce4ef2c0a"
 
-# Workers AI: 10,000 neurons/day free, about 18 per request with the model above
+# Workers AI: 10,000 neurons/day free, the models are listed in shared/models.json
 [ai]
 binding = "AI"
