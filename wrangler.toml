@@ -6,6 +6,7 @@ routes = [{ pattern = "promptforge.digera.net", custom_domain = true }]
 [vars]
 PER_IP = "5"
 NEURON_BUDGET = "8000"
+TURNSTILE_HOSTNAMES = "promptforge.digera.net"
 
 [assets]
 directory = "public"

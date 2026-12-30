@@ -58,17 +58,44 @@ function readSpec(out) {
   return spec;
 }
 
+// Turnstile: the token must be valid, unused, made for this action and on our own hostname.
+// Any failure, including Siteverify being unreachable, rejects the request.
+async function isHuman(env, token, ip) {
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(10000),
+      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: ip }),
+    });
+    if (!res.ok) return false;
+    const out = await res.json();
+    const hosts = String(env.TURNSTILE_HOSTNAMES ?? "").split(",").map((h) => h.trim()).filter(Boolean);
+    return out.success === true && out.action === "analyze" && hosts.includes(out.hostname);
+  } catch (err) {
+    console.error("siteverify", err.message);
+    return false;
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname !== "/api/spec") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
-    if (!env.AI || !env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
+    if (!env.AI || !env.IP_SALT || !env.TURNSTILE_SECRET) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
 
     let body;
     try { body = await request.json(); } catch { return json({ error: "Dữ liệu gửi lên không hợp lệ." }, 400); }
     const text = typeof body?.text === "string" ? body.text.trim() : "";
     if (text.length < 15 || text.length > MAX_CHARS) return json({ error: `Mô tả cần từ 15 đến ${MAX_CHARS} ký tự.` }, 400);
+
+    // Checked before any quota is touched, so bots cannot use up anyone's allowance.
+    const address = request.headers.get("cf-connecting-ip") || "";
+    if (!(await isHuman(env, body.turnstile, address))) {
+      return json({ error: "Chưa xác minh được bạn không phải bot. Hãy thử lại." }, 403);
+    }
 
     const model = models.find((m) => m.key === body.model) ?? models[0];
     const PER_IP = Number(env.PER_IP ?? 5); // keep in sync with LIMIT in src/page.html
