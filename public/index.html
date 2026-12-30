@@ -35,8 +35,8 @@ header p{margin:0}header p.sub{font-size:15px}header p.hint{font-size:12.5px;col
 .steps li+li::before{content:"\2192";opacity:.6;font-size:18px;margin-right:4px}
 .art{width:100%;height:auto}
 @media(max-width:820px){.banner{grid-template-columns:minmax(0,1fr);padding:18px}.art{max-width:300px;justify-self:center}.steps li+li::before{content:none}}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
 .col{display:grid;gap:14px;min-width:0}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0;box-shadow:0 6px 18px -14px rgba(20,40,60,.35)}
 h2{font-size:15px;margin:0 0 10px}
@@ -59,6 +59,7 @@ label{display:block;font-size:12px;color:var(--mute);margin:0 0 3px;white-space:
 .head[aria-expanded="true"]>svg{transform:rotate(180deg)}
 #specNote{margin:6px 0 10px}
 #spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:520px){#models{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#models button{flex-direction:column;justify-content:center;gap:4px;padding:6px 1px;font-size:11px}}
 @media(max-width:520px){#spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #spec>div{min-width:0}#spec textarea,#spec input{font-size:13px;padding:6px 9px}
 #specCard:not(.open) #spec textarea{height:32px;line-height:30px;padding-block:0;resize:none;overflow:hidden;white-space:nowrap}
@@ -100,7 +101,7 @@ footer a{color:inherit}.by a{color:var(--accent);font-weight:500}
 </header>
 <div class="banner">
   <div>
-    <h2>PromptForge - Giúp bạn viết prompt đúng ngay từ lần đầu</h2>
+    <h2>Giúp bạn viết prompt đúng ngay từ lần đầu</h2>
     <p>System Prompt, SKILL.md, Spec JSON chuẩn cho Claude, ChatGPT, DeepSeek, Grok, Gemini</p>
     <ol class="steps"><li><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></i>1. Viết ý tưởng</li><li><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.500"/><rect x="14" y="4" width="6" height="6" rx="1.500"/><rect x="4" y="14" width="6" height="6" rx="1.500"/><circle cx="17" cy="17" r="3"/></svg></i>2. AI tách spec</li><li><i><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></i>3. Copy prompt chuẩn</li></ol>
   </div>
