@@ -1,4 +1,5 @@
 // PromptForge API: POST /api/spec  {text, lang} -> {spec, remaining}
+//                  POST /api/stats -> {visits, queries, neuronsLeft, neuronsTotal}
 // The model runs on Cloudflare Workers AI, so no server or GPU of your own is needed.
 import compiler from "./shared/compiler.json" with { type: "json" };
 import models from "./shared/models.json" with { type: "json" };
@@ -7,6 +8,8 @@ const MAX_CHARS = 4000;
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+
+const budget = (env) => Number(env.NEURON_BUDGET ?? 8000); // shared by everyone; the free tier is 10,000 a day
 
 // Atomic "add if it stays within the limit". Returns the new total, or null when full.
 async function take(db, key, day, limit, amount = 1) {
@@ -79,9 +82,43 @@ async function isHuman(env, token, ip) {
   }
 }
 
+// Footer numbers. A visit is one network per day: the key is the same salted, daily hash used for
+// quotas, so reloading does not inflate it and no address is stored.
+async function stats(request, env) {
+  const db = env.DB;
+  const day = new Date().toISOString().slice(0, 10);
+  const who = await hashIp(clientNetwork(request.headers.get("cf-connecting-ip") || "unknown"), day, env.IP_SALT);
+  const add = (key) => db.prepare(
+    "INSERT INTO usage (key, day, n) VALUES (?1, 'all', 1) ON CONFLICT (key, day) DO UPDATE SET n = n + 1"
+  ).bind(key).run();
+  const read = async (key, on) => (await db.prepare("SELECT n FROM usage WHERE key = ?1 AND day = ?2").bind(key, on).first())?.n;
+
+  const first = await db.prepare("INSERT OR IGNORE INTO usage (key, day, n) VALUES (?1, ?2, 1) RETURNING n")
+    .bind(`v:${who}`, day).first();
+  if (first) await add("stat:visits");
+  // Start the query total from the per-user rows (64-character hashes) recorded before this counter existed.
+  if ((await read("stat:queries", "all")) === undefined) {
+    await db.prepare(
+      "INSERT OR IGNORE INTO usage (key, day, n) SELECT 'stat:queries', 'all', COALESCE(SUM(n), 0) FROM usage WHERE length(key) = 64"
+    ).run();
+  }
+  const total = budget(env);
+  return json({
+    visits: (await read("stat:visits", "all")) ?? 0,
+    queries: (await read("stat:queries", "all")) ?? 0,
+    neuronsLeft: Math.max(0, total - ((await read("neurons", day)) ?? 0)),
+    neuronsTotal: total,
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/stats") {
+      if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
+      if (!env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
+      return stats(request, env);
+    }
     if (url.pathname !== "/api/spec") return env.ASSETS.fetch(request);
     if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
     if (!env.AI || !env.IP_SALT || !env.TURNSTILE_SECRET) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
@@ -99,7 +136,7 @@ export default {
 
     const model = models.find((m) => m.key === body.model) ?? models[0];
     const PER_IP = Number(env.PER_IP ?? 5); // keep in sync with LIMIT in src/page.html
-    const BUDGET = Number(env.NEURON_BUDGET ?? 8000); // shared by everyone; the free tier is 10,000 a day
+    const BUDGET = budget(env);
 
     const day = new Date().toISOString().slice(0, 10);
     const ip = clientNetwork(request.headers.get("cf-connecting-ip") || "unknown");
@@ -123,7 +160,11 @@ export default {
     let out;
     try {
       out = await askModel(env, model, text, body.lang);
-      return json({ spec: readSpec(out), remaining: left, model: model.key });
+      const spec = readSpec(out);
+      // Display only, so a failure here must not cost the user their answer. No row yet: stats() will sum it.
+      await env.DB.prepare("UPDATE usage SET n = n + 1 WHERE key = ?1 AND day = 'all'").bind("stat:queries").run()
+        .catch((err) => console.error("stats", err.message));
+      return json({ spec, remaining: left, model: model.key });
     } catch (err) {
       console.error(model.key, err.message);
       await giveBack(env.DB, user, day);

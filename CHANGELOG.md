@@ -2,6 +2,12 @@
 
 Mã trong ngoặc là commit Git. Ngày theo giờ Việt Nam.
 
+## 2026-12-31
+
+### Thêm
+- Footer hiển thị lượt truy cập (mỗi mạng tính một lần mỗi ngày), số truy vấn thành công và
+  neuron còn lại trong ngày (ước tính theo `NEURON_BUDGET`), qua `POST /api/stats`.
+
 ## 2026-12-30
 
 ### Thêm
