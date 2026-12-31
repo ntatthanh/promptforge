@@ -1,5 +1,5 @@
 // PromptForge API: POST /api/spec  {text, lang} -> {spec, remaining}
-//                  POST /api/stats -> {visits, queries, neuronsLeft, neuronsTotal}
+//                  POST /api/stats -> {views, queries, neuronsLeft, neuronsTotal}
 // The model runs on Cloudflare Workers AI, so no server or GPU of your own is needed.
 import compiler from "./shared/compiler.json" with { type: "json" };
 import models from "./shared/models.json" with { type: "json" };
@@ -82,20 +82,17 @@ async function isHuman(env, token, ip) {
   }
 }
 
-// Footer numbers. A visit is one network per day: the key is the same salted, daily hash used for
-// quotas, so reloading does not inflate it and no address is stored.
+// Footer numbers. Every page load counts as one view (?view=1); refreshing the numbers after an
+// analysis does not. Nothing about the visitor is stored.
 async function stats(request, env) {
   const db = env.DB;
   const day = new Date().toISOString().slice(0, 10);
-  const who = await hashIp(clientNetwork(request.headers.get("cf-connecting-ip") || "unknown"), day, env.IP_SALT);
   const add = (key) => db.prepare(
     "INSERT INTO usage (key, day, n) VALUES (?1, 'all', 1) ON CONFLICT (key, day) DO UPDATE SET n = n + 1"
   ).bind(key).run();
   const read = async (key, on) => (await db.prepare("SELECT n FROM usage WHERE key = ?1 AND day = ?2").bind(key, on).first())?.n;
 
-  const first = await db.prepare("INSERT OR IGNORE INTO usage (key, day, n) VALUES (?1, ?2, 1) RETURNING n")
-    .bind(`v:${who}`, day).first();
-  if (first) await add("stat:visits");
+  if (new URL(request.url).searchParams.has("view")) await add("stat:visits");
   // Start the query total from the per-user rows (64-character hashes) recorded before this counter existed.
   if ((await read("stat:queries", "all")) === undefined) {
     await db.prepare(
@@ -104,7 +101,7 @@ async function stats(request, env) {
   }
   const total = budget(env);
   return json({
-    visits: (await read("stat:visits", "all")) ?? 0,
+    views: (await read("stat:visits", "all")) ?? 0,
     queries: (await read("stat:queries", "all")) ?? 0,
     neuronsLeft: Math.max(0, total - ((await read("neurons", day)) ?? 0)),
     neuronsTotal: total,
@@ -116,7 +113,6 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/stats") {
       if (request.method !== "POST") return json({ error: "Chỉ nhận POST." }, 405);
-      if (!env.IP_SALT) return json({ error: "Máy chủ chưa được cấu hình." }, 500);
       return stats(request, env);
     }
     if (url.pathname !== "/api/spec") return env.ASSETS.fetch(request);

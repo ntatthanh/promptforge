@@ -356,16 +356,16 @@ $("engine").onchange=e=>{engine=e.target.value;try{localStorage.setItem("pf_engi
 showEngine(); $("engineBox").hidden=!isWeb;
 if(isWeb) loadTurnstile();
 /* footer numbers come from the Worker; the line stays hidden if they cannot be read */
-async function loadStats(){
+async function loadStats(view){
   try{
-    const res=await fetch("/api/stats",{method:"POST"}); if(!res.ok)return;
+    const res=await fetch(view?"/api/stats?view=1":"/api/stats",{method:"POST"}); if(!res.ok)return;
     const s=await res.json(),f=n=>Number(n).toLocaleString("vi-VN");
-    $("stats").textContent=`Lượt truy cập: ${f(s.visits)} • Truy vấn đã dùng: ${f(s.queries)} • Neuron còn lại hôm nay: ~${f(s.neuronsLeft)}/${f(s.neuronsTotal)}`;
+    $("stats").textContent=`Lượt xem: ${f(s.views)} • Truy vấn đã dùng: ${f(s.queries)} • Neuron còn lại hôm nay: ~${f(s.neuronsLeft)}/${f(s.neuronsTotal)}`;
     $("stats").title="Neuron là số ước tính theo hạn mức website dành ra từ gói miễn phí 10.000 neuron/ngày của Cloudflare, làm mới lúc 07:00";
     $("stats").hidden=false;
   }catch{}
 }
-if(isWeb) loadStats();
+if(isWeb) loadStats(true);
 buildSpec(); render(); showQuota(); $("demoNote").hidden=!window.claude; $("webNote").hidden=!isWeb;
 </script>
 </html>
